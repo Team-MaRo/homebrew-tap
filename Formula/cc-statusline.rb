@@ -16,28 +16,28 @@
 class CcStatusline < Formula
   desc "Customizable Claude Code statusline with rate-limit curves and context bar"
   homepage "https://github.com/Team-MaRo/cc-statusline"
-  version "0.2.0"
+  version "0.3.0"
   license "MIT"
 
   on_macos do
     on_arm do
       url "https://github.com/Team-MaRo/cc-statusline/releases/download/#{version}/cc-statusline-darwin-arm64"
-      sha256 "b5769f3b6d47f755def7b7f35233136aa862ee3d1116fb5ba31bbfdb45160f28"
+      sha256 "0c85d52d753c627babf96a24460a0f4fb78c91ee88a671405684cfacc3a3e937"
     end
     on_intel do
       url "https://github.com/Team-MaRo/cc-statusline/releases/download/#{version}/cc-statusline-darwin-amd64"
-      sha256 "a66f53cd9a9e55fc9bd2e48fc1b298765082f3fe88e4930837e95b7e40475488"
+      sha256 "b803d84a39db1f2e953242aece098f6d4cb51eb0ceb980843a5e066f9adcd0b9"
     end
   end
 
   on_linux do
     on_arm do
       url "https://github.com/Team-MaRo/cc-statusline/releases/download/#{version}/cc-statusline-linux-arm64-gnu"
-      sha256 "f234e8d4bbd9363259095a20cb972dc0dac5e5900c1d7d20e611a66bae0f4972"
+      sha256 "ee8dca478307da66067728d431322e739ba17c50c6aec65ca062ed597bf12a17"
     end
     on_intel do
       url "https://github.com/Team-MaRo/cc-statusline/releases/download/#{version}/cc-statusline-linux-amd64-gnu"
-      sha256 "66546e95bb47b78b2d37da6b95611585dc4f797bd3b4e8543ba5281b94402812"
+      sha256 "3234248193bd5fe48417a0a085c29d014a0b922bf0b632e66bf68074272a4769"
     end
   end
 
