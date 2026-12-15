@@ -1,0 +1,69 @@
+# Betterbird cannot notify this repo about a release, so this looks once a day.
+name: Bump betterbird cask
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 4 * * *"
+
+permissions:
+  contents: read
+
+env:
+  DOWNLOADS: https://www.betterbird.eu/downloads
+  CASK: Casks/betterbird.rb
+
+jobs:
+  bump:
+    name: Bump betterbird cask
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          # The bot user's PAT, so that the push may bypass the ruleset on master.
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Resolve version + checksums
+        run: |
+          set -euo pipefail
+          # The download link redirects to the file of the current version.
+          file="$(curl -fsS -o /dev/null -w '%{redirect_url}' "$DOWNLOADS/get.php?os=mac-arm64&lang=en-US&version=release")"
+          ver="$(sed -nE 's#.*/betterbird-([0-9.]+esr-bb[0-9]+(-build[0-9]+)?)\.en-US\.mac-arm64\.dmg$#\1#p' <<< "$file")"
+          [ -n "$ver" ] || { echo "::error::No version in '$file'"; exit 1; }
+
+          checksums="$(curl -fsS "$DOWNLOADS/sha256-${ver%%.*}.txt")"
+          checksum() { # <suffix>
+            awk -v name="*betterbird-$ver.en-US.$1.dmg" '$2 == name && $1 ~ /^[0-9a-f]{64}$/ { print $1 }' <<< "$checksums"
+          }
+          arm="$(checksum mac-arm64)"
+          intel="$(checksum mac)"
+          [ -n "$arm" ] && [ -n "$intel" ] || { echo "::error::No checksums for $ver yet"; exit 1; }
+
+          { echo "VER=$ver"; echo "SHA_ARM=$arm"; echo "SHA_INTEL=$intel"; } >> "$GITHUB_ENV"
+
+      - name: Patch cask
+        run: |
+          set -euo pipefail
+          sed -i -E \
+            -e "s/^(  version )\".*\"/\1\"$VER\"/" \
+            -e "s/(arm: +)\"[0-9a-f]{64}\"/\1\"$SHA_ARM\"/" \
+            -e "s/(intel: +)\"[0-9a-f]{64}\"/\1\"$SHA_INTEL\"/" \
+            "$CASK"
+          cat "$CASK"
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Commit + push if changed
+        run: |
+          set -euo pipefail
+          if git diff --quiet; then
+            echo "No changes."
+            exit 0
+          fi
+          git add "$CASK"
+          git commit -m "feat: betterbird $VER"
+          git push

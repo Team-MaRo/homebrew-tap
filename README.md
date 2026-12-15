@@ -16,6 +16,12 @@ tap "Team-MaRo/tap"
 brew "<formula>"
 ```
 
+## Casks
+
+`brew install --cask Team-MaRo/tap/<cask>`, or in a `Brewfile`: `cask "team-maro/tap/<cask>", trusted: true`.
+
+- **betterbird** — [Betterbird](https://www.betterbird.eu), a fine-tuned Thunderbird, for macOS. Homebrew does not accept it because it is not signed by Apple; this cask removes the quarantine flag, which would keep it from starting. `version` + `sha256` are kept current once a day by `.github/workflows/bump-betterbird.yml`, from the checksums Betterbird publishes.
+
 ## Formulae
 
 - **cc-statusline** — customizable Claude Code statusline. Prebuilt-binary formula; downloads the matching release asset from [`Team-MaRo/cc-statusline`](https://github.com/Team-MaRo/cc-statusline). `version` + `sha256` are kept current by `.github/workflows/bump-cc-statusline.yml` (manual *Bump cc-statusline formula* run, or `repository_dispatch` from the cc-statusline release workflow). The bump reads each asset's sha256 digest from the GitHub API — no `.sha256` files needed.

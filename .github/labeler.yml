@@ -2,6 +2,10 @@ documentation:
   - changed-files:
     - any-glob-to-any-file: '**/*.md'
 
+cask:
+  - changed-files:
+    - any-glob-to-any-file: 'Casks/**'
+
 formula:
   - changed-files:
     - any-glob-to-any-file: 'Formula/**'
