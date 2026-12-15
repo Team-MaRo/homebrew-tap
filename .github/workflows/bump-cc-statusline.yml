@@ -1,7 +1,7 @@
-# One bump workflow per formula. To add another tool, copy this file as
-# bump-<formula>.yml and adjust SOURCE_REPO, the asset names, the formula path,
+# One bump workflow per cask. To add another tool of ours, copy this file as
+# bump-<cask>.yml and adjust SOURCE_REPO, the asset names, the cask path,
 # and the repository_dispatch event type.
-name: Bump cc-statusline formula
+name: Bump cc-statusline cask
 
 on:
   workflow_dispatch:
@@ -17,13 +17,14 @@ permissions:
 
 env:
   SOURCE_REPO: Team-MaRo/cc-statusline
+  CASK: Casks/cc-statusline.rb
   # While cc-statusline is private, GH_PAT must be a PAT with read access to the
   # source repo. Once public, the built-in GITHUB_TOKEN is enough.
   GH_TOKEN: ${{ secrets.GH_PAT || github.token }}
 
 jobs:
   bump:
-    name: Bump cc-statusline formula
+    name: Bump cc-statusline cask
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -54,29 +55,20 @@ jobs:
             echo "SHA_LINUX_AMD64=$(digest cc-statusline-linux-amd64-gnu)"
           } >> "$GITHUB_ENV"
 
-      - name: Patch formula
+      - name: Patch cask
         run: |
           set -euo pipefail
-          f="Formula/cc-statusline.rb"
-
-          # version
-          sed -i "s/^  version \".*\"/  version \"$VER\"/" "$f"
-
-          # sha256 on the line following each platform's url
-          set_sha() { # <asset> <sha>
-            awk -v asset="$1" -v sha="$2" '
-              $0 ~ ("/" asset "\"$") { print; want=1; next }
-              want && /sha256 "/ { sub(/"[0-9a-f]+"/, "\"" sha "\""); want=0 }
-              { print }
-            ' "$f" > "$f.tmp" && mv "$f.tmp" "$f"
-          }
-          set_sha cc-statusline-darwin-arm64    "$SHA_DARWIN_ARM64"
-          set_sha cc-statusline-darwin-amd64    "$SHA_DARWIN_AMD64"
-          set_sha cc-statusline-linux-arm64-gnu "$SHA_LINUX_ARM64"
-          set_sha cc-statusline-linux-amd64-gnu "$SHA_LINUX_AMD64"
-
-          echo "----- patched formula -----"
-          cat "$f"
+          for sha in "$SHA_DARWIN_ARM64" "$SHA_DARWIN_AMD64" "$SHA_LINUX_ARM64" "$SHA_LINUX_AMD64"; do
+            [[ "$sha" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::A release asset of $VER has no digest"; exit 1; }
+          done
+          sed -i -E \
+            -e "s/^(  version )\".*\"/\1\"$VER\"/" \
+            -e "s/( arm: +)\"[0-9a-f]{64}\"/\1\"$SHA_DARWIN_ARM64\"/" \
+            -e "s/( intel: +)\"[0-9a-f]{64}\"/\1\"$SHA_DARWIN_AMD64\"/" \
+            -e "s/( arm64_linux: +)\"[0-9a-f]{64}\"/\1\"$SHA_LINUX_ARM64\"/" \
+            -e "s/( x86_64_linux: +)\"[0-9a-f]{64}\"/\1\"$SHA_LINUX_AMD64\"/" \
+            "$CASK"
+          cat "$CASK"
 
       - name: Configure git
         run: |
@@ -90,6 +82,6 @@ jobs:
             echo "No changes."
             exit 0
           fi
-          git add Formula/cc-statusline.rb
+          git add "$CASK"
           git commit -m "feat: cc-statusline $VER"
           git push

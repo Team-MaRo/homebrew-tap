@@ -3,28 +3,32 @@
 [![License](https://img.shields.io/github/license/Team-MaRo/homebrew-tap)](LICENSE.txt)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.0-4baaaa)][code-of-conduct]
 
-## How do I install these formulae?
+## How do I install these casks?
 
-`brew install Team-MaRo/tap/<formula>`
+`brew install Team-MaRo/tap/<cask>`
 
-Or `brew tap Team-MaRo/tap` and then `brew install <formula>`.
+Or `brew tap Team-MaRo/tap` and then `brew install <cask>`.
 
 Or, in a `brew bundle` `Brewfile`:
 
 ```ruby
-tap "Team-MaRo/tap"
-brew "<formula>"
+tap "team-maro/tap"
+cask "team-maro/tap/<cask>", trusted: true
 ```
 
 ## Casks
 
-`brew install --cask Team-MaRo/tap/<cask>`, or in a `Brewfile`: `cask "team-maro/tap/<cask>", trusted: true`.
-
 - **betterbird** — [Betterbird](https://www.betterbird.eu), a fine-tuned Thunderbird, for macOS. Homebrew does not accept it because it is not signed by Apple; this cask removes the quarantine flag, which would keep it from starting. `version` + `sha256` are kept current once a day by `.github/workflows/bump-betterbird.yml`, from the checksums Betterbird publishes.
+- **cc-statusline** — customizable Claude Code statusline, for macOS and Linux. Installs the prebuilt binary from [`Team-MaRo/cc-statusline`](https://github.com/Team-MaRo/cc-statusline); no compiler needed. `version` + `sha256` are kept current by `.github/workflows/bump-cc-statusline.yml` (manual *Bump cc-statusline cask* run, or `repository_dispatch` from the cc-statusline release workflow). The bump reads each asset's sha256 digest from the GitHub API — no `.sha256` files needed.
 
-## Formulae
+### Moving from the cc-statusline formula
 
-- **cc-statusline** — customizable Claude Code statusline. Prebuilt-binary formula; downloads the matching release asset from [`Team-MaRo/cc-statusline`](https://github.com/Team-MaRo/cc-statusline). `version` + `sha256` are kept current by `.github/workflows/bump-cc-statusline.yml` (manual *Bump cc-statusline formula* run, or `repository_dispatch` from the cc-statusline release workflow). The bump reads each asset's sha256 digest from the GitHub API — no `.sha256` files needed.
+It was a formula until 0.3.0. Remove that one first, or the cask's command is not linked:
+
+```shell
+brew uninstall --formula --force cc-statusline
+brew install --cask Team-MaRo/tap/cc-statusline
+```
 
 ## Documentation
 
