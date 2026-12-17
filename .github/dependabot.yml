@@ -1,6 +1,7 @@
-# A Homebrew tap has no language manifest (no npm/cargo/nix/composer) — its only
-# updatable dependencies are the GitHub Actions used in .github/workflows/.
-# See: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+# https://docs.github.com/code-security/reference/supply-chain-security/dependabot-options-reference
+# Note: unique combination of 'package-ecosystem', 'directory', and 'target-branch'
+# A Homebrew tap has no language manifest (no npm/cargo/nix/composer), its only updatable
+# dependencies are the GitHub Actions used in .github/workflows/.
 
 version: 2
 updates:
@@ -8,6 +9,9 @@ updates:
     directory: /
     labels:
       - "dependabot :robot:"
+    commit-message:
+      prefix: ci
+      include: scope
     schedule:
       interval: weekly
       day: monday
