@@ -38,5 +38,6 @@ The download URLs are **version-pinned** via `#{version}` (`…/releases/downloa
 
 ## Conventions
 
+- Never force-push or otherwise rewrite `master`; land every change as a new commit. `brew update` rebases each machine's tap clone (under Homebrew's `Library/Taps`) onto `origin/master`, and a rewritten branch breaks that for everyone who has tapped it. If a rewrite is ever unavoidable, each machine recovers with `brew untap team-maro/tap && brew tap team-maro/tap`.
 - Default branch is `master`. Source-repo binaries currently come from the `Team-MaRo` namespace; the source repo must be **public** for `brew install` to work for anyone but the owner. While private, the bump workflow needs the `GH_PAT` secret (a PAT with read access to the source repo).
 - Workflows use `${{ github.token }}` (not `secrets.GITHUB_TOKEN`); the cross-repo PAT secret is `GH_PAT`.
