@@ -4,11 +4,11 @@ cask "cc-statusline" do
   os macos: "darwin", linux: "linux"
   libc = on_system_conditional linux: "-gnu"
 
-  version "0.4.0"
-  sha256 arm:          "d8182c85b8dca341c2af8364d29c20e451242292f9243913ec2a351eaa7fd1ed",
-         intel:        "7985527116e73e24e73c2abaea7788098e87d51a6a05834b4410a81b37a0c902",
-         arm64_linux:  "7b7b4aecac23b2982243c5a206ada64612e6a9dee32a81d16512607530aae7e5",
-         x86_64_linux: "71b8b37b6bbcd20c0d5541a3cedf10499fa30c4630ce265fbb2b7e682d7238dd"
+  version "0.4.1"
+  sha256 arm:          "13b19ac0242ed3a599dbc5457afb09fe43fc8e37d317613a52f3c6f1bae7db9d",
+         intel:        "ab1d9da0544ccfbd066b8c24e953b9790a40e0a14c781c682f9be526bb4f6497",
+         arm64_linux:  "4ebdcd364b77f9f9fa6b612ff1fc4aa8118a287bfbb1804620379ecb87eb773a",
+         x86_64_linux: "9fe210aacb7ccb0d1d691ab7b7fd72a07a01f0d418b5acc83c3b841be47a877e"
 
   # The binary is not notarized by Apple, so macOS would refuse to start it.
   on_macos do
